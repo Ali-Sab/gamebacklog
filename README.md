@@ -14,7 +14,7 @@ A personal game library and taste profile manager with Claude AI integration. Cu
 
 ## Tech Stack
 
-- **Backend**: Node.js 18+ / Express.js
+- **Backend**: Node.js 20.19+ / Express.js
 - **Frontend**: Vanilla HTML/CSS/JS — no build step
 - **Auth**: JWT access tokens + httpOnly refresh cookies + TOTP (RFC 6238)
 - **Storage**: SQLite via `better-sqlite3`
@@ -26,7 +26,7 @@ A personal game library and taste profile manager with Claude AI integration. Cu
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+
 
 ### Installation
 

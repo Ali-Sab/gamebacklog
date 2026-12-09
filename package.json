@@ -42,7 +42,7 @@
     "react-dom": "^19.2.5"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",
