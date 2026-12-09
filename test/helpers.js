@@ -56,4 +56,4 @@ function makeStore(files = {}) {
   return { readJSON, writeJSON, store };
 }
 
-module.exports = { tmpDir, setupAndLogin, setupMcpLogin, makeStore };
+module.exports = { tmpDir, getTestIssuer, setupAndLogin, setupMcpLogin, makeStore };

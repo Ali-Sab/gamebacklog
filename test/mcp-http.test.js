@@ -20,7 +20,7 @@ process.env.DATA_DIR = DATA_DIR;
 process.env.NODE_ENV = "test";
 
 const { app } = require("../server/app");
-const { setupAndLogin, setupMcpLogin } = require("./helpers");
+const { setupAndLogin, setupMcpLogin, getTestIssuer } = require("./helpers");
 const { readPending } = require("../server/db");
 
 const PROTOCOL_VERSION = "2025-03-26"; // in the SDK's SUPPORTED_PROTOCOL_VERSIONS
@@ -212,8 +212,10 @@ describe("/mcp auth guards", () => {
     expect(res.headers["www-authenticate"]).toBe('Bearer error="invalid_token"');
   });
 
-  // Pins the signature check: a well-formed token with the right audience, but
-  // signed by a key the server does not trust, must be rejected.
+  // Pins the signature check: a well-formed token with the right audience and
+  // issuer, but signed by a key the server does not trust, must be rejected.
+  // Issuer comes from getTestIssuer() so an issuer check added later cannot
+  // take over the 401 and hide a signature-check bypass.
   test("rejects a token signed with an untrusted key", async () => {
     const { privateKey: throwawayKey } = crypto.generateKeyPairSync("rsa", {
       modulusLength: 2048,
@@ -221,7 +223,7 @@ describe("/mcp auth guards", () => {
       privateKeyEncoding: { type: "pkcs8", format: "pem" },
     });
     const forgedToken = jwt.sign(
-      { sub: "tester", aud: "mcp", iss: "http://localhost:3001" },
+      { sub: "tester", aud: "mcp", iss: getTestIssuer() },
       throwawayKey,
       { algorithm: "RS256", expiresIn: "1h" }
     );
