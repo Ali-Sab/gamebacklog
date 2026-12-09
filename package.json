@@ -54,5 +54,12 @@
     "supertest": "^7.2.2",
     "typescript": "^6.0.3",
     "vite": "^8.0.10"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "glob": "^14.0.9",
+    "test-exclude": {
+      "minimatch": "^11.0.12"
+    }
   }
 }
