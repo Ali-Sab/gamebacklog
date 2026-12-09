@@ -36,6 +36,17 @@ function setupAndLogin(claims = {}) {
   return { accessToken };
 }
 
+// Same keypair/issuer as setupAndLogin, but audience "mcp" — what
+// verifyMcpToken (server/lib/crypto.js) requires on /mcp.
+function setupMcpLogin(claims = {}) {
+  const accessToken = jwt.sign(
+    { sub: "tester", aud: "mcp", iss: getTestIssuer(), ...claims },
+    privateKey,
+    { algorithm: "RS256", expiresIn: "1h" }
+  );
+  return { accessToken };
+}
+
 // In-memory readJSON / writeJSON for MCP unit tests
 function makeStore(files = {}) {
   const store = {};
@@ -45,4 +56,4 @@ function makeStore(files = {}) {
   return { readJSON, writeJSON, store };
 }
 
-module.exports = { tmpDir, setupAndLogin, makeStore };
+module.exports = { tmpDir, setupAndLogin, setupMcpLogin, makeStore };
