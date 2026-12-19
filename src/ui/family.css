@@ -1,0 +1,92 @@
+/* Game Backlog family design system.
+   This file only remaps tokens. Component styles stay in index.css.
+   Attribute selectors, not :root, so preview cards can carry a theme too. */
+
+/* ---------- Theme surfaces ---------- */
+[data-theme="aurora"] {
+  --bg: #0a0e19;
+  --surface: #121826;
+  --border: #232b3d;
+  --border2: #333d52;
+  --text: #eef2fb;
+  --muted: #98a3b8;
+  --sub: #b3bdd0;
+  --red: #fb7185;
+  --green: #34d399;
+  --blue: #60a5fa;
+  --table-head: #0d1220;
+  --row-hover: #151c2c;
+  --secret-bg: #080c15;
+  --note-color: var(--muted);
+  --control-line: #5b6780; /* 3.1:1 against --surface #121826 */
+  --display: var(--font);
+  color-scheme: dark;
+}
+
+[data-theme="paper"] {
+  --bg: #f7f5f0;
+  --surface: #fffdf9;
+  --border: #e6decf;
+  --border2: #d3c8b6;
+  --text: #28241d;
+  --muted: #6e6658;
+  --sub: #5a5346;
+  --red: #b23b2e;
+  --green: #2f7d4f;
+  --blue: #33557f;
+  --table-head: #f1ece2;
+  --row-hover: #faf7f1;
+  --secret-bg: #f4efe6;
+  --note-color: var(--muted);
+  --control-line: #8f8573; /* 3.6:1 against --surface #fffdf9 */
+  --display: Georgia, "Iowan Old Style", serif;
+  color-scheme: light;
+}
+
+/* ---------- Colour schemes ----------
+   --gold drives the app's accent uses; --btn-gold-text is text on accent. */
+[data-theme="aurora"][data-scheme="nebula"] { --accent: #8b5cf6; --accent-2: #22d3ee; --on-accent: #12091f; }
+[data-theme="aurora"][data-scheme="ember"] { --accent: #ff8a5c; --accent-2: #ffd166; --on-accent: #2b0a11; }
+[data-theme="aurora"][data-scheme="tide"] { --accent: #2dd4bf; --accent-2: #60a5fa; --on-accent: #04231f; }
+[data-theme="aurora"][data-scheme="flora"] { --accent: #a3e635; --accent-2: #34d399; --on-accent: #172609; }
+[data-theme="aurora"][data-scheme="dusk"] { --accent: #e879f9; --accent-2: #818cf8; --on-accent: #2a0a2e; }
+[data-theme="aurora"][data-scheme="ice"] { --accent: #7dd3fc; --accent-2: #a5b4fc; --on-accent: #081a24; }
+
+/* Nebula's #8b5cf6 is only ~4.2:1 as small text on the aurora surface.
+   Keep it for fills and dots; use the lighter violet for text. */
+[data-theme="aurora"][data-scheme="nebula"] { --accent-text: #a78bfa; }
+
+[data-theme="paper"][data-scheme="violet"] { --accent: #6b5bd6; --accent-2: #8f82ea; --on-accent: #fff; }
+[data-theme="paper"][data-scheme="terracotta"] { --accent: #b4532a; --accent-2: #d0784f; --on-accent: #fff; }
+[data-theme="paper"][data-scheme="forest"] { --accent: #a8e6b3; --accent-2: #d9f7dd; --on-accent: #0b2415; }
+[data-theme="paper"][data-scheme="harbor"] { --accent: #33557f; --accent-2: #5a7fa8; --on-accent: #fff; }
+[data-theme="paper"][data-scheme="plum"] { --accent: #7d4a6b; --accent-2: #a06e8f; --on-accent: #fff; }
+[data-theme="paper"][data-scheme="ochre"] { --accent: #8a5c0e; --accent-2: #a87624; --on-accent: #fff; }
+
+/* Forest has a whiter sheet than the other Paper schemes. */
+[data-theme="paper"][data-scheme="forest"] {
+  --bg: #f5faf5;
+  --surface: #ffffff;
+  --table-head: #f1f8f2;
+  --row-hover: #e8f4ea;
+  --border: #dcebdd;
+  --border2: #c2dcc4;
+  /* The radiant accent is a fill colour; this darker green keeps text readable. */
+  --accent-text: #2f6d4f;
+}
+
+[data-theme] {
+  --gold: var(--accent);
+  --accent-text: var(--accent);
+  --btn-gold-text: var(--on-accent);
+}
+
+/* ---------- Page glow ----------
+   Only the background image changes; html/body colour stays var(--bg). */
+html[data-theme="aurora"] body {
+  background:
+    radial-gradient(90% 70% at 8% -12%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+    radial-gradient(80% 60% at 102% 4%, color-mix(in srgb, var(--accent-2) 22%, transparent), transparent 58%),
+    radial-gradient(70% 60% at 50% 112%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 62%),
+    var(--bg);
+}

@@ -1,39 +1,101 @@
 import React, { useEffect, useState } from "react";
 
-export const THEMES: Record<string, Record<string, string>> = {
-  void: {
-    label: "Void",
-    "--bg": "#0d0d14", "--surface": "#13131e", "--border": "#1e1e30", "--border2": "#2a2a42",
-    "--text": "#eae8f6", "--muted": "#7a7898", "--sub": "#9390b0",
-    "--gold": "#a78bfa", "--red": "#f87171", "--green": "#86efac", "--blue": "#7dd3fc",
-    "--table-head": "#0f0f18", "--row-hover": "#17172a", "--secret-bg": "#09090f",
-    "--btn-gold-text": "#0d0d14", "--note-color": "#3e3c58",
+/* Family design system. CSS holds the values (src/ui/family.css);
+   this file holds only the structure, labels and helpers.
+   A theme id is "<family>-<scheme>", for example "aurora-nebula". */
+
+export interface FamilyTheme {
+  label: string;
+  schemes: Record<string, { label: string }>;
+}
+
+export const FAMILY_THEMES: Record<string, FamilyTheme> = {
+  aurora: {
+    label: "Aurora",
+    schemes: {
+      nebula: { label: "Nebula" },
+      ember: { label: "Ember" },
+      tide: { label: "Tide" },
+      flora: { label: "Flora" },
+      dusk: { label: "Dusk" },
+      ice: { label: "Ice" },
+    },
   },
-  dusk: {
-    label: "Dusk",
-    "--bg": "#111118", "--surface": "#1c1c28", "--border": "#272738", "--border2": "#333350",
-    "--text": "#ece9f8", "--muted": "#8e8aac", "--sub": "#a8a4c4",
-    "--gold": "#b49dfc", "--red": "#fc8080", "--green": "#93f2b8", "--blue": "#8adafc",
-    "--table-head": "#0e0e1a", "--row-hover": "#1f1f30", "--secret-bg": "#0a0a12",
-    "--btn-gold-text": "#111118", "--note-color": "#44425e",
-  },
-  ash: {
-    label: "Ash",
-    "--bg": "#0f0f0f", "--surface": "#141414", "--border": "#1e1e1e", "--border2": "#252525",
-    "--text": "#f0ede6", "--muted": "#706e6b", "--sub": "#8a8784",
-    "--gold": "#e8c547", "--red": "#e87c7c", "--green": "#b8d47e", "--blue": "#7eb8d4",
-    "--table-head": "#0b0b0b", "--row-hover": "#181818", "--secret-bg": "#080808",
-    "--btn-gold-text": "#0f0f0f", "--note-color": "#605e58",
-  },
-  light: {
-    label: "Light",
-    "--bg": "#f1f2f5", "--surface": "#f8f9fb", "--border": "#dde0e8", "--border2": "#c4c8d4",
-    "--text": "#1a1d26", "--muted": "#6b7280", "--sub": "#4b5563",
-    "--gold": "#5548c8", "--red": "#b83232", "--green": "#1a6b40", "--blue": "#2a5fa8",
-    "--table-head": "#e8eaef", "--row-hover": "#edeef2", "--secret-bg": "#e4e6ec",
-    "--btn-gold-text": "#ffffff", "--note-color": "#8b92a0",
+  paper: {
+    label: "Paper",
+    schemes: {
+      violet: { label: "Violet" },
+      terracotta: { label: "Terracotta" },
+      forest: { label: "Forest" },
+      harbor: { label: "Harbor" },
+      plum: { label: "Plum" },
+      ochre: { label: "Ochre" },
+    },
   },
 };
+
+export type ThemeFamily = "aurora" | "paper";
+
+/* Old theme ids, migrated on first read. */
+const LEGACY_THEMES: Record<string, string> = {
+  void: "aurora-nebula",
+  dusk: "aurora-nebula",
+  ash: "aurora-nebula",
+  light: "paper-violet",
+};
+
+// Object.hasOwn needs ES2022; the project lib is ES2020.
+function hasOwn(map: object, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(map, key);
+}
+
+export function schemeTheme(theme: string): ThemeFamily {
+  return theme.split("-")[0] === "paper" ? "paper" : "aurora";
+}
+
+export function isLightTheme(theme: string): boolean {
+  return schemeTheme(theme) === "paper";
+}
+
+function schemeOf(theme: string): string {
+  return theme.slice(schemeTheme(theme).length + 1);
+}
+
+function isKnownTheme(theme: string): boolean {
+  const family = schemeTheme(theme);
+  return hasOwn(FAMILY_THEMES[family].schemes, schemeOf(theme));
+}
+
+function readTheme(): string {
+  const stored = localStorage.getItem("theme");
+  if (stored && hasOwn(LEGACY_THEMES, stored)) return LEGACY_THEMES[stored];
+  if (stored && isKnownTheme(stored)) return stored;
+  const prefersLight =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-color-scheme: light)").matches;
+  return prefersLight ? "paper-violet" : "aurora-nebula";
+}
+
+/* The scheme to show for a family: the current one when it belongs to the
+   family, else the last scheme used in that family, else the first scheme. */
+export function lastSchemeFor(family: ThemeFamily, current: string): string {
+  if (schemeTheme(current) === family) return current;
+  const stored = localStorage.getItem(`theme-${family}`);
+  if (stored && schemeTheme(stored) === family && isKnownTheme(stored)) return stored;
+  return `${family}-${Object.keys(FAMILY_THEMES[family].schemes)[0]}`;
+}
+
+function applyTheme(theme: string): void {
+  const family = schemeTheme(theme);
+  const root = document.documentElement;
+  root.dataset.theme = family;
+  root.dataset.scheme = schemeOf(theme);
+}
+
+/* Set the attributes at module load, before React renders, so the first
+   paint uses the stored theme. useTheme starts from this same value. */
+const initialTheme = readTheme();
+if (typeof document !== "undefined") applyTheme(initialTheme);
 
 export function tagColor(
   map: Record<string, string>,
@@ -41,33 +103,29 @@ export function tagColor(
   key: string,
   theme: string,
 ): string {
-  const m = theme === "light" ? mapLight : map;
-  return m[key] || (theme === "light" ? "#555" : "#888");
+  const light = isLightTheme(theme);
+  const m = light ? mapLight : map;
+  return m[key] || (light ? "#555" : "#888");
 }
 
 export function tagStyle(color: string, theme: string): React.CSSProperties {
   return {
     background: `${color}18`,
     color,
-    border: `1px solid ${color}${theme === "light" ? "55" : "28"}`,
+    border: `1px solid ${color}${isLightTheme(theme) ? "55" : "28"}`,
   };
 }
 
 export function useTheme() {
-  const [theme, setThemeState] = useState<string>(
-    () => localStorage.getItem("theme") || "void"
-  );
+  const [theme, setThemeState] = useState<string>(initialTheme);
 
   useEffect(() => {
-    const t = THEMES[theme] || THEMES.void;
-    const root = document.documentElement.style;
-    for (const [k, v] of Object.entries(t)) {
-      if (k !== "label") root.setProperty(k, v);
-    }
+    applyTheme(theme);
     localStorage.setItem("theme", theme);
   }, [theme]);
 
   function setTheme(name: string) {
+    localStorage.setItem(`theme-${schemeTheme(name)}`, name);
     setThemeState(name);
   }
 

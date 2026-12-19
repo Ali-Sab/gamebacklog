@@ -108,7 +108,7 @@ export function GameRow({ game, index, cat, cols, theme, isInbox, onMove, onPlay
         >
           {game.note
             ? game.note
-            : <span style={{ opacity: 0.25, fontStyle: "normal" }}>add note…</span>
+            : <span style={{ fontStyle: "italic" }}>add note…</span>
           }
         </div>
       )}

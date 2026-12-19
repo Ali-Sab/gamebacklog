@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { tagColor } from "../../themes";
+import { isLightTheme, tagColor } from "../../themes";
 
 const MODES: Record<string, string> = {
   atmospheric: "#7dd3fc", narrative: "#f9a8d4", detective: "#86efac",
@@ -39,7 +39,7 @@ export function GameFilters({ cat, genreFilter, riskFilter, sortBy, theme, hours
       <button
         key={k}
         className={`filter-btn${active ? " active" : ""}`}
-        style={active ? { background: c, borderColor: c, color: theme === "light" ? "#fff" : "#0d0d14" } : {}}
+        style={active ? { background: c, borderColor: c, color: isLightTheme(theme) ? "#fff" : "#0d0d14" } : {}}
         onClick={() => onGenreToggle(k)}
       >
         {k}
@@ -54,7 +54,7 @@ export function GameFilters({ cat, genreFilter, riskFilter, sortBy, theme, hours
       <button
         key={r}
         className={`filter-btn${active ? " active" : ""}`}
-        style={active ? { background: c, borderColor: c, color: theme === "light" ? "#fff" : "#0d0d14" } : {}}
+        style={active ? { background: c, borderColor: c, color: isLightTheme(theme) ? "#fff" : "#0d0d14" } : {}}
         onClick={() => onRiskToggle(r)}
       >
         {r}

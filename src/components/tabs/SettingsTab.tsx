@@ -3,8 +3,7 @@ import { api } from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useApp } from "../../context/AppContext";
 import { useToast } from "../shared/Toast";
-
-const THEMES = ["void", "dusk", "ash", "light"];
+import { FAMILY_THEMES, schemeTheme, lastSchemeFor, type ThemeFamily } from "../../themes";
 
 interface Props { theme: string; onThemeChange: (t: string) => void; }
 
@@ -40,18 +39,55 @@ export function SettingsTab({ theme, onThemeChange }: Props) {
 
   const total = Object.values(state.games).reduce((a, c) => a + (c ? c.length : 0), 0);
   const accountManagerUrl = mcpInfo?.accountManagerUrl ?? null;
+  const activeFamily = schemeTheme(theme);
 
   return (
     <div data-testid="tab-settings">
       {/* Theme */}
       <div className="settings-section">
         <div className="settings-title">Theme</div>
-        <div className="btn-row">
-          {THEMES.map((t) => (
-            <button key={t} className={`btn theme-btn${theme === t ? " active" : ""}`} data-theme={t} onClick={() => onThemeChange(t)}>
-              {t.charAt(0).toUpperCase() + t.slice(1)}
-            </button>
-          ))}
+        <div className="theme-gallery">
+          {(Object.keys(FAMILY_THEMES) as ThemeFamily[]).map((family) => {
+            const active = activeFamily === family;
+            const preview = active ? theme : lastSchemeFor(family, theme);
+            const previewScheme = preview.slice(family.length + 1);
+            return (
+              <button
+                key={family}
+                type="button"
+                className={`theme-card${active ? " active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onThemeChange(preview)}
+              >
+                <span className="theme-card-preview" data-theme={family} data-scheme={previewScheme} aria-hidden="true">
+                  <span className="tp-bar tp-title" />
+                  <span className="tp-row"><i /><i /><i /></span>
+                  <span className="tp-bar tp-btn" />
+                </span>
+                <span className="theme-card-label">{FAMILY_THEMES[family].label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="scheme-gallery">
+          {Object.entries(FAMILY_THEMES[activeFamily].schemes).map(([scheme, { label }]) => {
+            const id = `${activeFamily}-${scheme}`;
+            const active = theme === id;
+            return (
+              <button
+                key={scheme}
+                type="button"
+                className={`scheme-swatch${active ? " active" : ""}`}
+                aria-pressed={active}
+                onClick={() => onThemeChange(id)}
+              >
+                <span className="swatch-dots" data-theme={activeFamily} data-scheme={scheme} aria-hidden="true">
+                  <i /><i /><i /><i />
+                </span>
+                <span className="scheme-swatch-name">{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
